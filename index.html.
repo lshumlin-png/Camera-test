@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Camera</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h1 { padding: 15px; }
+video {
+  width: 100%;
+  max-height: 65vh;
+  background: black;
+  object-fit: cover;
+}
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin: 8px;
+  font-size: 16px;
+  background: #635bff;
+  color: white;
+}
+#status { color: #ccc; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h1>📸 MY CAMERA</h1>
+
+<video id="video" autoplay playsinline></video>
+
+<div>
+  <button onclick="startCamera()">Включить камеру</button>
+  <button onclick="switchCamera()">🔄 Переключить</button>
+  <button onclick="takePhoto()">📷 Снимок</button>
+</div>
+
+<p id="status">Нажми «Включить камеру»</p>
+
+<canvas id="canvas" hidden></canvas>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const statusText = document.getElementById("status");
+
+let stream = null;
+let facingMode = "environment";
+
+async function startCamera() {
+  try {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facingMode },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    statusText.textContent = "Камера работает! ✅";
+  } catch (error) {
+    statusText.textContent = "Не удалось включить камеру: " + error.message;
+  }
+}
+
+async function switchCamera() {
+  facingMode = facingMode === "environment"
+    ? "user"
+    : "environment";
+  await startCamera();
+}
+
+function takePhoto() {
+  if (!stream) {
+    statusText.textContent = "Сначала включи камеру!";
+    return;
+  }
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  canvas.getContext("2d").drawImage(
+    video, 0, 0, canvas.width, canvas.height
+  );
+
+  const link = document.createElement("a");
+  link.download = "my-photo.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+
+  statusText.textContent = "Фото сохранено! 🎉";
+}
+</script>
+
+</body>
+</html>
